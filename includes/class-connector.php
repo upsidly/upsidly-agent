@@ -84,7 +84,8 @@ class Upsidly_Agent_Connector {
 			// Après le chargement des extensions : wp_salt(), get_userdata() (pluggable.php) sont alors définies,
 			// et l'utilisateur courant n'est pas encore déterminé.
 			add_action( 'plugins_loaded', array( __CLASS__, 'verify_request' ), 0 );
-			add_filter( 'determine_current_user', array( __CLASS__, 'signed_user' ), 100 );
+			// Priorité maximale : une autre extension (sécurité, ancien connecteur…) ne doit pas remplacer l'utilisateur signé.
+			add_filter( 'determine_current_user', array( __CLASS__, 'signed_user' ), PHP_INT_MAX );
 			add_action( 'wp_ajax_' . self::AJAX_ACTION, array( __CLASS__, 'handle' ) );
 			add_action( 'wp_ajax_nopriv_' . self::AJAX_ACTION, array( __CLASS__, 'handle' ) );
 		}
@@ -558,6 +559,11 @@ class Upsidly_Agent_Connector {
 	 * Traite la demande (hook admin-ajax).
 	 */
 	public static function handle() {
+		// Signature valide mais utilisateur courant remplacé par une autre extension (l'utilisateur a pu être
+		// déterminé avant nous) : la demande est authentifiée par la signature, on rétablit l'administrateur relié.
+		if ( null === self::$error && self::$signed_user > 0 && get_current_user_id() !== self::$signed_user ) {
+			wp_set_current_user( self::$signed_user );
+		}
 		if ( null !== self::$error || 0 === self::$signed_user || get_current_user_id() !== self::$signed_user ) {
 			$error = self::$error ?? array( 'forbidden', 'Accès refusé.', 403 );
 			self::respond(
