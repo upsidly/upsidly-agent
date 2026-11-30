@@ -29,7 +29,7 @@ class Upsidly_Agent_Connector {
 	const MAX_BODY      = 4194304;
 	const STATE_PREFIX  = 'upsidly_agent_link_state_';
 	const NONCE_PREFIX  = 'upsidly_agent_cn_';
-	const OPS           = array( 'ping', 'tools.run', 'actions.list', 'actions.decide', 'actions.undo', 'actions.undo_all', 'actions.stop', 'content.catalog', 'content.prepare', 'content.save', 'site.disconnect' );
+	const OPS           = array( 'ping', 'tools.run', 'actions.list', 'actions.decide', 'actions.undo', 'actions.undo_all', 'actions.stop', 'content.catalog', 'content.prepare', 'content.save', 'site.disconnect', 'plugin.update' );
 	const NOTICE_PREFIX = 'upsidly_agent_notice_';
 	const HELLO_ACTION  = 'upsidly_agent_hello';
 	const PUSH_ACTION   = 'upsidly_agent_link_push';
@@ -593,6 +593,55 @@ class Upsidly_Agent_Connector {
 	}
 
 	/**
+	 * Installe la dernière version de l'extension (archive servie par api.upsidly.app), sans quitter le tableau de bord.
+	 *
+	 * @return array|WP_Error
+	 */
+	private static function update_plugin() {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/misc.php';
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
+		if ( ! current_user_can( 'update_plugins' ) || ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) ) {
+			return new WP_Error( 'update_forbidden', 'Les mises à jour d\'extensions sont désactivées sur ce site (DISALLOW_FILE_MODS) : mettez à jour depuis votre hébergement.', array( 'status' => 403 ) );
+		}
+		if ( 'direct' !== get_filesystem_method() ) {
+			return new WP_Error( 'update_credentials', 'Ce site demande des identifiants FTP pour installer une extension : mettez à jour depuis la page Extensions de WordPress.', array( 'status' => 409 ) );
+		}
+
+		$before  = UPSIDLY_AGENT_VERSION;
+		$package = rtrim( UPSIDLY_AGENT_API_URL, '/' ) . '/plugin/latest.zip';
+		$skin    = new Automatic_Upgrader_Skin();
+		$result  = ( new Plugin_Upgrader( $skin ) )->install(
+			$package,
+			array(
+				'overwrite_package'  => true,
+				'clear_update_cache' => true,
+			)
+		);
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		if ( true !== $result ) {
+			$errors = $skin->get_errors();
+			$message = is_wp_error( $errors ) && $errors->has_errors() ? $errors->get_error_message() : 'La mise à jour n\'a pas pu être installée.';
+			return new WP_Error( 'update_failed', $message, array( 'status' => 500 ) );
+		}
+
+		// Toujours active (même dossier) ; version lue dans le fichier fraîchement installé.
+		$file = plugin_basename( UPSIDLY_AGENT_FILE );
+		if ( ! is_plugin_active( $file ) ) {
+			activate_plugin( $file, '', false, true );
+		}
+		$data = get_plugin_data( UPSIDLY_AGENT_FILE, false, false );
+		return array(
+			'previous_version' => $before,
+			'plugin_version'   => (string) ( $data['Version'] ?? '' ),
+		);
+	}
+
+	/**
 	 * Exécute une opération.
 	 *
 	 * @param array $payload Corps décodé (op, paramètres).
@@ -608,6 +657,10 @@ class Upsidly_Agent_Connector {
 				// Site retiré du compte depuis le tableau de bord : la liaison est oubliée, le site peut être relié à nouveau.
 				delete_option( self::OPTION );
 				return array( 'disconnected' => true );
+
+			case 'plugin.update':
+				// Mise à jour lancée depuis le tableau de bord : dernière archive publiée par Upsidly.
+				return self::update_plugin();
 
 			case 'ping':
 				return array(
