@@ -27,7 +27,7 @@ if ( ! defined( 'UPSIDLY_AGENT_API_URL' ) ) {
 }
 
 if ( ! defined( 'UPSIDLY_AGENT_DASHBOARD_URL' ) ) {
-	define( 'UPSIDLY_AGENT_DASHBOARD_URL', 'https://www.upsidly.app/fr/dashboard' );
+	define( 'UPSIDLY_AGENT_DASHBOARD_URL', 'https://dashboard.upsidly.app' );
 }
 
 define( 'UPSIDLY_AGENT_FILE', __FILE__ );

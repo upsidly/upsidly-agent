@@ -1,6 +1,6 @@
 # Upsidly Agent — connecteur WordPress
 
-Relie un site WordPress au tableau de bord **Upsidly** (`www.upsidly.app/fr/dashboard`). Tout se pilote depuis le tableau de bord : agent IA (diagnostic, modifications validées une par une, sauvegardes, annulation) et rédaction de contenus (articles, types sur mesure, produits WooCommerce, champs ACF / JetEngine).
+Relie un site WordPress au tableau de bord **Upsidly** (`dashboard.upsidly.app`). Tout se pilote depuis le tableau de bord : agent IA (diagnostic, modifications validées une par une, sauvegardes, annulation) et rédaction de contenus (articles, types sur mesure, produits WooCommerce, champs ACF / JetEngine).
 
 L'extension n'a **aucune interface** dans WordPress : un bouton « Relier à Upsidly » (page Extensions et notice du tableau de bord), puis l'état de la liaison sous le nom de l'extension.
 

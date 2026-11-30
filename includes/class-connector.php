@@ -96,7 +96,7 @@ class Upsidly_Agent_Connector {
 	 * @return string
 	 */
 	public static function dashboard_url() {
-		return rtrim( defined( 'UPSIDLY_AGENT_DASHBOARD_URL' ) ? (string) UPSIDLY_AGENT_DASHBOARD_URL : 'https://www.upsidly.app/fr/dashboard', '/' );
+		return rtrim( defined( 'UPSIDLY_AGENT_DASHBOARD_URL' ) ? (string) UPSIDLY_AGENT_DASHBOARD_URL : 'https://dashboard.upsidly.app', '/' );
 	}
 
 	/**
