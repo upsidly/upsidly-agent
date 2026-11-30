@@ -29,7 +29,7 @@ class Upsidly_Agent_Connector {
 	const MAX_BODY      = 4194304;
 	const STATE_PREFIX  = 'upsidly_agent_link_state_';
 	const NONCE_PREFIX  = 'upsidly_agent_cn_';
-	const OPS           = array( 'ping', 'tools.run', 'actions.list', 'actions.decide', 'actions.undo', 'actions.undo_all', 'actions.stop', 'content.catalog', 'content.prepare', 'content.save', 'site.disconnect', 'plugin.update' );
+	const OPS           = array( 'ping', 'tools.run', 'actions.list', 'actions.decide', 'actions.undo', 'actions.undo_all', 'actions.stop', 'content.catalog', 'content.prepare', 'content.save', 'site.disconnect', 'plugin.update', 'site.health' );
 	const NOTICE_PREFIX = 'upsidly_agent_notice_';
 	const HELLO_ACTION  = 'upsidly_agent_hello';
 	const PUSH_ACTION   = 'upsidly_agent_link_push';
@@ -657,6 +657,10 @@ class Upsidly_Agent_Connector {
 				// Site retiré du compte depuis le tableau de bord : la liaison est oubliée, le site peut être relié à nouveau.
 				delete_option( self::OPTION );
 				return array( 'disconnected' => true );
+
+			case 'site.health':
+				// Surveillance Upsidly : rapport technique, sans IA.
+				return Upsidly_Agent_Site_Report::build();
 
 			case 'plugin.update':
 				// Mise à jour lancée depuis le tableau de bord : dernière archive publiée par Upsidly.

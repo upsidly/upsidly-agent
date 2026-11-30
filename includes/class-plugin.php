@@ -33,6 +33,7 @@ final class Upsidly_Agent_Plugin {
 		'class-products.php'                      => 'Upsidly_Agent_Products',
 		'class-drafts.php'                        => 'Upsidly_Agent_Drafts',
 		'class-writer.php'                        => 'Upsidly_Agent_Writer',
+		'class-site-report.php'                   => 'Upsidly_Agent_Site_Report',
 		'agent/class-guard.php'                   => 'Upsidly_Agent_Guard',
 		'agent/class-agent-store.php'             => 'Upsidly_Agent_Agent_Store',
 		'agent/class-tool-registry.php'           => 'Upsidly_Agent_Tool_Registry',
